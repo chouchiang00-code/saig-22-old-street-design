@@ -11,6 +11,8 @@ import hashlib
 import json
 import mimetypes
 import os
+import sqlite3
+from contextlib import closing
 import sys
 import threading
 import time
@@ -45,6 +47,39 @@ def log_event(entry):
         print('日志目录不可写；本次结果未落盘。',file=sys.stderr)
 
 GALLERY={'print':'橘猫过早','blue':'银杏江潮','sugar':'松鼠唱片','music':'芦花乐手'}
+DB=LOG.with_name('press22.sqlite3')
+
+def init_gallery():
+    """Keep the bundled designs current without storing user artwork or prompts."""
+    DB.parent.mkdir(parents=True,exist_ok=True)
+    with closing(sqlite3.connect(DB)) as conn, conn:
+        conn.execute('BEGIN IMMEDIATE')
+        conn.execute('''CREATE TABLE IF NOT EXISTS gallery(
+            code TEXT PRIMARY KEY, title TEXT NOT NULL, digest TEXT NOT NULL,
+            project TEXT NOT NULL CHECK(json_valid(project)))''')
+        conn.execute('''CREATE TABLE IF NOT EXISTS output_counts(
+            day TEXT NOT NULL, product TEXT NOT NULL, style TEXT NOT NULL,
+            operation TEXT NOT NULL, total INTEGER NOT NULL,
+            PRIMARY KEY(day,product,style,operation))''')
+        for code,title in GALLERY.items():
+            raw=(origins.LIB/(code+'.json')).read_bytes()
+            digest=hashlib.sha256(raw).hexdigest()
+            conn.execute('''INSERT INTO gallery VALUES(?,?,?,?)
+                ON CONFLICT(code) DO UPDATE SET title=excluded.title,
+                digest=excluded.digest,project=excluded.project
+                WHERE gallery.digest<>excluded.digest OR gallery.title<>excluded.title''',
+                (code,title,digest,raw.decode('utf-8')))
+
+def count_output(event):
+    if not event.get('ok') or event['route'] not in ('/api/render','/api/export'):return
+    try:
+        with closing(sqlite3.connect(DB)) as conn, conn:
+            conn.execute('''INSERT INTO output_counts VALUES(?,?,?,?,1)
+                ON CONFLICT(day,product,style,operation) DO UPDATE SET total=total+1''',
+                (event['time'][:10],event['product'],event['style'],event['route']))
+    except sqlite3.Error:
+        print('本次出稿未计入本机统计。',file=sys.stderr)
+
 @lru_cache(20)
 def _art(cfg_str,style,prod):
     cfg=json.loads(cfg_str)
@@ -139,7 +174,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=='/api/config':return self.send(get_config())
         if path.startswith('/api/gallery/') and path.split('/')[-1] in GALLERY:
-            item=json.loads((origins.LIB/(path.split('/')[-1]+'.json')).read_text('utf8'))
+            with closing(sqlite3.connect(DB)) as conn:
+                row=conn.execute('SELECT project FROM gallery WHERE code=?',(path.split('/')[-1],)).fetchone()
+            if not row:return self.send({'error':'缺少本机示例。'},status=404)
+            item=json.loads(row[0])
             return self.send(validate(item))
         if path=='/api/health':return self.send({'ok':True,'order':22,'version':VERSION})
         if path in FIXED and (WEB/FIXED[path]).is_file():
@@ -218,8 +256,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send({'error':'当前导出无法完成。请复位或换一组规格。'},status=500)
         finally:
             event['ms']=round((time.perf_counter()-start)*1000)
-            log_event(event)
-            GATE.release()
+            try:
+                log_event(event)
+                count_output(event)
+            finally:GATE.release()
+
+class PressServer(ThreadingHTTPServer):
+    allow_reuse_address=os.name!='nt'
 
 def main():
     parser=argparse.ArgumentParser(description='墨以江岸 · 老街印局')
@@ -230,15 +273,15 @@ def main():
     if args.offline:os.environ['MOYI_OFFLINE']='1'
     if not 1024<=args.port<=65535:parser.error('端口范围为 1024 到 65535。')
     import errno
+    init_gallery()
     for port in range(args.port,65536,100):
         try:
-            server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
-            args.port=port
+            server=PressServer(('127.0.0.1',port),Handler)
             break
         except OSError as exc:
             if exc.errno not in (errno.EADDRINUSE,errno.EACCES):raise
-    else:raise SystemExit('本项目的备选端口都不可用。')
-    url=f'http://127.0.0.1:{args.port}/'
+    else:raise SystemExit('无可用的本机项目端口。')
+    url=f'http://127.0.0.1:{server.server_port}/'
     print('墨以江岸 · 老街印局',url,'   按 Ctrl+C 停止',flush=True)
     if args.open:webbrowser.open(url)
     try:server.serve_forever()

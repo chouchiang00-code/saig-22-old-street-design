@@ -27,3 +27,14 @@ node_modules/
 /样机建模/renders/
 /样机建模/repacked/
 /app/library/原始凭据/
+
+# SQLite state, private inputs and local configuration
+*.db3
+*.wal
+*.journal
+*.pfx
+*.p12
+!.env.example
+.local/
+.runtime/
+*.pyc
