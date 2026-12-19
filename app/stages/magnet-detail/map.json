@@ -1,0 +1,46 @@
+{
+  "kind": "magnet",
+  "stage": "magnet-detail",
+  "resolution": [
+    1248,
+    1248
+  ],
+  "rect": [
+    170,
+    36,
+    1091,
+    1062
+  ],
+  "uv_precision": 16,
+  "scale": "1 Blender unit = 100 mm",
+  "camera": "perspective",
+  "renderer": "Blender 4.5.18 LTS / Cycles CPU",
+  "source": "样机建模/studio.py",
+  "exr_sha256": "c84d91bedb005584cc6444e81e860e8f806b494f68b05b37e03817dab6602663",
+  "exposure": 0.578,
+  "quad": [
+    [
+      0.2334604263305664,
+      0.02925419807434082
+    ],
+    [
+      0.8735995888710022,
+      0.1621595025062561
+    ],
+    [
+      0.7816464900970459,
+      0.8470388948917389
+    ],
+    [
+      0.1369931995868683,
+      0.8496609181165695
+    ]
+  ],
+  "sha256": {
+    "alpha.png": "472b3222c90f0e479c85f3e6ae74f50ed8d0796f60db12434fd50163eb8b7969",
+    "gloss.png": "2293d85f1815814c94332e8de459406f92233665ecd9a87473fb1587464b058b",
+    "stage.jpg": "44058e26e34e794eaac27242d3c19ae144cb3c33cb20d96f5d55421ce82231e6",
+    "x.png": "522b02d8a4447b56673dd655fbf577f9daf0ee1f2c0ee5ddd701fe80685189ef",
+    "y.png": "7ab215fb377a9a9025233e9ae4524ed8138d960274b5953ced64aa79fbe14d99"
+  }
+}

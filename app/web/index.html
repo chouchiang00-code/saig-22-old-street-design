@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨以江岸 · 老街文创图案设计助手</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><img src="/logo.svg" alt="" width="43" height="43"><div><b>墨以江岸</b><span>老街文创图案设计助手</span></div></div>
+ <nav aria-label="工作视图" id="nav">
+  <button data-mode="sheet" class="active"><i data-i="layers"></i>设计台</button>
+  <button data-mode="collection"><i data-i="grid"></i>三稿对比</button>
+  <button data-mode="products"><i data-i="bag"></i>立体样机</button>
+  <button data-mode="proof"><i data-i="crop"></i>印前核对</button>
+  <button data-mode="sources"><i data-i="ledger"></i>素材来源</button>
+ </nav>
+ <div class="tools"><button id="undo" title="撤销" aria-label="撤销" disabled><i data-i="undo"></i></button><button id="redo" title="重做" aria-label="重做" disabled><i data-i="redo"></i></button><em></em>
+ <button id="fileBtn" aria-haspopup="menu"><i data-i="folder"></i>项目<i data-i="down"></i></button>
+ <div class="dropdown" id="fileMenu" role="menu" hidden>
+   <button data-download="project"><i data-i="save"></i>保存项目参数</button>
+   <button id="importBtn"><i data-i="import"></i>导入项目 JSON 或九稿 ZIP</button>
+   <input type="file" id="importFile" accept=".json,.zip,application/json,application/zip" hidden>
+   <button id="reset"><i data-i="reset"></i>复位巴公房子示例</button>
+   <button id="help"><i data-i="info"></i>操作与工艺说明</button>
+ </div></div>
+</header>
+<div id="banner" role="alert" hidden></div>
+<main id="workspace" data-mode="sheet">
+ <aside id="designs" class="panel">
+  <section class="themeBox">
+   <div class="heading"><h2>设计主题</h2><button class="idea" id="ai">配色灵感</button></div>
+   <form id="themeForm"><input id="theme" name="theme" maxlength="48" aria-label="设计主题" placeholder="如 小猫吃热干面" required><button class="primary" id="generate" type="submit">出稿<i data-i="arrow"></i></button></form>
+   <button class="createTheme" id="customize"><i data-i="sparkle"></i>AI 画新主题<i data-i="arrow"></i></button>
+   <div class="quick"><button data-library="print">橘猫过早</button><button data-library="blue">银杏江潮</button><button id="browse">更多题材</button></div>
+  </section>
+  <section class="schemeBox">
+   <div class="heading"><h2>三套方案</h2><button class="quiet" id="variant"><i data-i="reset"></i>换一版</button></div>
+   <div id="thumbs" aria-label="方案列表"></div>
+  </section>
+ </aside>
+ <section id="stage" class="panel">
+  <div class="toolbar">
+   <div class="seg" id="productTabs">
+    <button data-prod="postcard" class="active"><i data-i="card"></i>明信片</button>
+    <button data-prod="tote"><i data-i="bag"></i>帆布袋</button>
+    <button data-prod="magnet"><i data-i="magnet"></i>冰箱贴</button>
+   </div>
+   <div class="tools"><button id="guides" title="显示或隐藏出血与安全边" aria-pressed="false"><i data-i="crop"></i><span>校样线</span></button>
+    <em></em><button id="focus" title="放大查看" aria-label="放大查看"><i data-i="expand"></i></button></div>
+  </div>
+  <div id="canvas" class="canvas">
+    <div class="sheet-wrap"><img id="hero" alt="正在绘制原创矢量图" draggable="false"></div>
+    <div class="floating" id="loading">正在排版…</div>
+    <div class="floating" id="legend" hidden><span>裁切线</span><span>安全边</span><span>外缘为出血</span></div>
+    <button class="scene-link floating" id="sceneJump" data-mode="products"><i data-i="box"></i>查看上样</button><div class="floating" id="zoom"><button aria-label="缩小" data-zoom="-"><i data-i="minus"></i></button><button id="zoomText" data-zoom="reset" title="适配画板">适合</button><button aria-label="放大" data-zoom="+"><i data-i="plus"></i></button></div>
+  </div>
+  <div class="briefLine" id="briefLine" hidden></div><div class="caption"><div><strong id="styleTitle"></strong><p id="styleDesc"></p></div><span class="size" id="trimSize"></span></div>
+ </section>
+ <aside id="edit" class="panel">
+  <div class="scroll">
+    <section class="tune">
+     <div class="heading"><h2>画面调整</h2><button class="quiet" id="resetArt">恢复默认</button></div>
+     <label for="title">题签<span id="lineCount"></span></label>
+     <input id="title" type="text" aria-label="题签" maxlength="64" placeholder="跟随主题">
+     <div class="fieldname">装饰色<span id="hex"></span></div>
+     <div id="swatches"></div>
+     <details id="layout"><summary><i data-i="move"></i>位置与留白<i data-i="down"></i></summary>
+      <div class="slider"><label for="x">水平</label><input type="range" id="x" min="-100" max="100"><output for="x"></output></div>
+      <div class="slider"><label for="y">垂直</label><input type="range" id="y" min="-100" max="100"><output for="y"></output></div>
+      <div class="slider"><label for="space">留白</label><input type="range" id="space" min="0" max="26"><output for="space"></output></div>
+      <p class="hint">主图在安全区内移动。留白越大，可移动范围越宽。</p>
+     </details>
+    </section>
+    <section class="spec">
+     <div class="heading"><h2>打样规格</h2><button class="quiet" id="resetSpec" title="恢复当前产品的默认尺寸">重置尺寸</button></div>
+     <div class="fields">
+      <div><label for="w">成品宽</label><div><input type="number" min="40" max="500" step=".1" id="w" inputmode="decimal"><span>mm</span></div></div>
+      <div><label for="h">成品高</label><div><input type="number" min="40" max="500" step=".1" id="h" inputmode="decimal"><span>mm</span></div></div>
+      <div><label for="bleed">单边出血</label><div><input type="number" min=".5" max="15" step=".1" id="bleed" inputmode="decimal"><span>mm</span></div></div>
+      <div><label for="safe">安全边</label><div><input type="number" min="4" max="25" step=".1" id="safe" inputmode="decimal"><span>mm</span></div></div>
+     </div>
+     <div class="ppi"><label for="ppi">位图精度</label><select id="ppi"><option value="150">150 PPI</option><option value="300">300 PPI</option><option value="600">600 PPI</option></select></div>
+     <p id="productHint" class="hint"></p>
+    </section>
+  </div>
+  <div class="export">
+   <div class="passed" id="status"><i data-i="check"></i><div><b id="bleedSize">正在检查…</b><span id="pixels"></span></div></div>
+   <div class="split"><button class="primary" data-download="pdf"><i data-i="download"></i>下载当前 PDF</button>
+     <button class="primary" id="formatsBtn" aria-label="更多导出格式" aria-haspopup="menu"><i data-i="down"></i></button>
+     <div class="dropdown" id="formats" role="menu" hidden>
+      <button data-download="svg">分层 SVG 母版</button>
+      <button data-download="png">含出血 PNG 位图</button>
+      <button data-download="press">1∶1 等比校样 PDF</button><button data-download="proof">校样 SVG（带参考线）</button>
+      <button data-download="preview">Blender 样机 JPG</button>
+      <button data-download="report">当前预检报告 JSON</button>
+      <button data-download="csv">完整素材清单 CSV</button>
+     </div>
+   </div>
+   <button class="outline wide" data-download="zip"><i data-i="box"></i>导出九份印刷稿及来源表</button><button id="oneproof" class="quiet" data-download="press"><i data-i="crop"></i>1∶1 等比校样与裁切标记</button>
+  </div>
+ </aside>
+ <section id="compare" class="panel" hidden></section>
+ <section id="origin" class="panel" hidden></section>
+</main>
+<footer><span id="modeText">原创矢量排版</span><span id="trace"></span><button id="tips"><i data-i="info"></i>打样须知</button></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="large"><div class="heading"><h2 id="largeTitle">成品放大</h2><button data-close="large" aria-label="关闭"><i data-i="close"></i></button></div><div><img id="full" alt="图案放大预览"></div></dialog>
+<dialog id="customSheet">
+ <div class="heading"><h2><i data-i="sparkle"></i>画一个新主题</h2><button data-close="customSheet" aria-label="关闭"><i data-i="close"></i></button></div>
+ <p class="intro-copy">写下主体、动作和环境。一次生成后，分别构图为画报、印花和纪念章。</p>
+ <label for="concept">绘画主题</label><textarea id="concept" rows="2" maxlength="48" placeholder="例　骑单车的白兔穿过银杏林，远处有一艘小船"></textarea>
+ <div class="examples"><button data-pick="捧着热干面碗的橘猫">橘猫过早</button><button data-pick="江岸晚风，听唱片的机械松鼠和蒲公英">机械松鼠</button><button data-pick="梅花枝头，两只喜鹊迎初雪">喜鹊迎雪</button></div>
+ <div class="printName"><label for="printName">成品题签</label><input id="printName" maxlength="32" placeholder="留空沿用主题"><small>只在本机排版，采用后可改</small></div>
+ <fieldset id="recipes"><legend>选一种画风</legend>
+  <label><input type="radio" name="recipe" value="print" checked><span class="styleInk earthen"></span><b>套色版画</b></label>
+  <label><input type="radio" name="recipe" value="blue"><span class="styleInk indigo"></span><b>青花瓷绘</b></label>
+  <label><input type="radio" name="recipe" value="sugar"><span class="styleInk candy"></span><b>缤纷彩贴</b></label>
+ </fieldset>
+ <div class="cloud-note"><label class="consent"><input id="createConsent" type="checkbox"><span>主题可公开，允许本次调用赛方图像模型。只发送上方主题、画风和固定绘图指令。</span></label>
+ <p>不发送题签、图稿或私有文件。生成稿请核对主体、历史建筑外观和使用权，确认后再打样。</p></div>
+ <div id="newState" role="status"></div>
+ <div class="generateBar"><button id="instant" class="outline">本地出稿</button><button id="drawNew" class="primary" disabled><i data-i="sparkle"></i>生成一次</button></div>
+ <details id="savedArt" hidden><summary>上次的本机原图 · 离线重新排版</summary><div id="artList"></div></details>
+ <div id="draftResult" hidden><div class="miniBox"></div><div class="row"><button id="leaveNew" class="outline">暂不采用</button><button id="useNew" class="primary">采用这组三稿</button></div></div>
+</dialog>
+<dialog id="catalog"><div class="heading"><h2>江岸题材库</h2><button data-close="catalog" aria-label="关闭"><i data-i="close"></i></button></div>
+ <p>选一个主题直接排版，也可以在设计台改写题材。</p>
+ <h3>随包 AI 作品　·　无需联网</h3>
+ <div class="libraryLinks"><button data-library="print">橘猫过早　/　套色版画</button><button data-library="blue">银杏江潮　/　青花瓷绘</button><button data-library="sugar">松鼠唱片　/　缤纷彩贴</button><button data-library="music">芦花乐手　/　套色版画</button></div>
+ <h3>本地绘制　·　可修改或自由组合</h3><div class="localLinks"></div>
+ <button class="createTheme" id="another"><i data-i="sparkle"></i>没有合适的，自己描述主题</button>
+</dialog>
+<dialog id="inspire"><div class="heading"><h2><i data-i="sparkle"></i>赛方 AI 灵感</h2><button data-close="inspire" aria-label="关闭"><i data-i="close"></i></button></div>
+ <p>选择一组公开元素，获取题签或从灵感图中挑色。图像不嵌入生产稿，历史建筑的红砖色保持不变。</p>
+ <label for="motif">本次只发送以下公开词与固定创作指令</label>
+ <select id="motif"></select>
+ <fieldset><legend>调用方式</legend>
+   <label><input type="radio" name="engine" value="text" checked> 文字提案 <small>qwen4-max</small></label>
+   <label><input type="radio" name="engine" value="image"> 生成灵感图并取色 <small>qwen-image-3.0-pro</small></label>
+ </fieldset>
+ <label class="consent"><input id="consent" type="checkbox"><span>允许本次使用赛方额度。不发送自定义主题、题签、图稿或其他项目数据。</span></label>
+ <button class="primary wide" id="ask" disabled>生成一次</button>
+ <div id="answer" aria-live="polite"></div>
+</dialog>
+<dialog id="manual"><div class="heading"><h2>打样须知</h2><button data-close="manual" aria-label="关闭"><i data-i="close"></i></button></div>
+ <h3>先看效果，再交印厂</h3>
+ <p>输入主题后点「出稿」。本地出稿会组合已支持的题材，未识别的主题先提供字形海报。要绘制新主体，请点「AI 画新主题」，选择画风并确认一次授权。AI 原图以有限色分层转曲，小型纹样有简化。图案只作艺术表现，不作建筑测绘依据。</p>
+ <p>题签最多 64 字，长文自动换行。主题或文字请确保有权使用。彩色按钮控制装饰色，极亮、极暗的选色会调整明度。AI 标识固定在裁切后的右下角。</p>
+ <h3>确认产品与规格</h3>
+ <p>明信片和方形冰箱贴采用净尺寸，帆布袋采用印区。默认出血 3 mm，安全边至少 4 mm。画布宽高各加两倍出血。默认 300 PPI 仅用于位图。立体样机使用 Blender 原创场景，将真实印稿的裁切区域映射到材质上。</p>
+ <p>交接使用单页矢量 PDF，按实际大小打印。校样参考线、样机不会出现在 PDF 中。交厂前确认刀模、织物、底色、细线、色样与 ICC。未做 CMYK 转换或实体打样。</p>
+ <h3>项目保留</h3>
+ <p>最近一次成功排版自动保存在当前浏览器。点击「项目」可保存、导入 JSON、九稿 ZIP 或复位。云端提案仅在勾选授权后单次调用，失败时仍可手工排版。</p>
+</dialog>
+</body></html>

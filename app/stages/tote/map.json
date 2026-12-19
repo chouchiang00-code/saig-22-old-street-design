@@ -1,0 +1,28 @@
+{
+  "kind": "tote",
+  "stage": "tote",
+  "resolution": [
+    1440,
+    1440
+  ],
+  "rect": [
+    385,
+    461,
+    1154,
+    1354
+  ],
+  "uv_precision": 16,
+  "scale": "1 Blender unit = 100 mm",
+  "camera": "perspective",
+  "renderer": "Blender 4.5.18 LTS / Cycles CPU",
+  "source": "样机建模/studio.py",
+  "exr_sha256": "048ddddbf061cab11c50594197a7c1e7058732f264e68e2b5753a5fa2827cfc3",
+  "exposure": 1.056,
+  "sha256": {
+    "alpha.png": "129c952dadda7282f24ba1374c9dcae7aa38a507e6d215d5aa11a3fbbe19afa7",
+    "gloss.png": "7e547e15d6af16ebe411a06f176c733f3445f7be3b9b0ae48609e6a4c6ffbec2",
+    "stage.jpg": "0dd4cf1b458b631c53dbc74c0333b104526a9b2dc36a2e1a287d5435a079b1ab",
+    "x.png": "8dd16d03542d2bdc681d0d25d5a71087db778b7c2d46703632e46317f15234bf",
+    "y.png": "72a6f6b55f35447c0ac47956f10a3f9ab891f9015cc86e49566b3e7800c2eaf7"
+  }
+}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ttf -text
+*.icc -text
+*.jpg -text
+*.png -text
+*.cmd text eol=crlf

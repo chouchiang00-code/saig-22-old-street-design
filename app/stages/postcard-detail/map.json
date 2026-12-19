@@ -1,0 +1,46 @@
+{
+  "kind": "postcard",
+  "stage": "postcard-detail",
+  "resolution": [
+    1248,
+    1248
+  ],
+  "rect": [
+    67,
+    224,
+    1055,
+    1055
+  ],
+  "uv_precision": 16,
+  "scale": "1 Blender unit = 100 mm",
+  "camera": "perspective",
+  "renderer": "Blender 4.5.18 LTS / Cycles CPU",
+  "source": "样机建模/studio.py",
+  "exr_sha256": "a05b9a94ba90e3b6452882d50d2919bd96d8b9238aa6b6790dedc9f9ea9395e9",
+  "exposure": 0.666,
+  "quad": [
+    [
+      0.20283718407154083,
+      0.17980754375457764
+    ],
+    [
+      0.8425862193107605,
+      0.46303480863571167
+    ],
+    [
+      0.8445801734924316,
+      0.8448511809110641
+    ],
+    [
+      0.054528288543224335,
+      0.5343674719333649
+    ]
+  ],
+  "sha256": {
+    "alpha.png": "5e25bec0f309d7b0bbd2e27e40ec34055a3ce6ff0831c3aa4c4f8727f6f62d71",
+    "gloss.png": "ff77a801a255e9e8156eec837e792062163ebd122bdd8b276d966e3cb6fec480",
+    "stage.jpg": "29ba0b131dcbb11ee083cd0a2a804703616c053387eaf84d90665bf3e5da3f3b",
+    "x.png": "6e1285eb040ef6c48e7cd081dd7394861a5f8b9070e6004891d30b68a1f3e45e",
+    "y.png": "20816d04acf5d64577ee993a4ac87605645d5a7f7fdb8883a3907dd127f43148"
+  }
+}
